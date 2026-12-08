@@ -263,9 +263,16 @@ private fun EvidenceHistoryRow(item: EvidenceHistoryItem) {
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = item.score?.let { String.format(Locale.getDefault(), "%.1f", it) }
-                        ?: "Sem nota",
-                    color = if (item.score == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    text = when {
+                        item.score == null -> "Não realizada"
+                        item.score.isNaN() -> "Em avaliação"
+                        else -> String.format(Locale.getDefault(), "%.1f", item.score)
+                    },
+                    color = when {
+                        item.score == null -> MaterialTheme.colorScheme.error
+                        item.score.isNaN() -> Attention
+                        else -> MaterialTheme.colorScheme.primary
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold
                 )

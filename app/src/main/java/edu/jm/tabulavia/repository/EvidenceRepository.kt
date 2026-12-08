@@ -69,11 +69,12 @@ class EvidenceRepository(
                                     type = EvidenceType.valueOf(dto.type)
                                 )
 
-                                // Map scores without student existence filtering as requested
-                                val scores = dto.scores.mapNotNull { (studentId, score) ->
-                                    if (score != null) {
-                                        EvidenceScore(docId, studentId, score)
-                                    } else null
+                                // Map scores: null from Firestore means "submitted but not graded" (NaN)
+                                val scores = dto.scores.map { (studentId, score) ->
+                                    if (score == null) {
+                                        Log.d("EvidenceSync", "NaN recognized: Student $studentId submitted evidence $docId but no score is available yet.")
+                                    }
+                                    EvidenceScore(docId, studentId, score ?: Double.NaN)
                                 }
                                 evidenceDao.syncEvidence(evidence, scores)
                             }

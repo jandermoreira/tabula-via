@@ -1,5 +1,6 @@
 package edu.jm.tabulavia.logic
 
+import android.util.Log
 import edu.jm.tabulavia.model.AttendanceRecord
 import edu.jm.tabulavia.model.AttendanceStatus
 import edu.jm.tabulavia.model.ClassSession
@@ -122,7 +123,13 @@ object MonitoringCalculator {
         }
 
         val activeCycleGrades =
-            activeMonitoringEvidences.mapNotNull { scoreLookup[it.evidenceId]?.score }
+            activeMonitoringEvidences.mapNotNull { 
+                val grade = scoreLookup[it.evidenceId]?.score
+                if (grade != null && grade.isNaN()) {
+                    Log.d("MonitoringCalc", "NaN recognized: Evidence ${it.evidenceId} is submitted but not graded.")
+                }
+                if (grade != null && !grade.isNaN()) grade else null
+            }
         val monitoringPerformance =
             if (activeCycleGrades.isNotEmpty()) activeCycleGrades.average() else null
 
