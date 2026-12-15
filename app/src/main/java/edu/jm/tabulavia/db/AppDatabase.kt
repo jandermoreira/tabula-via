@@ -29,9 +29,9 @@ import edu.jm.tabulavia.model.Evidence
 import edu.jm.tabulavia.model.EvidenceScore
 import edu.jm.tabulavia.model.EvidenceType
 import edu.jm.tabulavia.model.GroupMember
+import edu.jm.tabulavia.model.MonitoringState
 import edu.jm.tabulavia.model.SkillAssessment
 import edu.jm.tabulavia.model.SkillLevel
-import edu.jm.tabulavia.model.MonitoringState
 import edu.jm.tabulavia.model.Student
 import edu.jm.tabulavia.model.StudentSkill
 import edu.jm.tabulavia.model.StudentStatus
@@ -51,7 +51,7 @@ import edu.jm.tabulavia.model.StudentStatus
         Evidence::class,
         EvidenceScore::class
     ],
-    version = 20,
+    version = 21,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

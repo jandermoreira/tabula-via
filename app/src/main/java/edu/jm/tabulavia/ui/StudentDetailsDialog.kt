@@ -264,13 +264,13 @@ private fun EvidenceHistoryRow(item: EvidenceHistoryItem) {
                 )
                 Text(
                     text = when {
-                        item.score == null -> "Não realizada"
-                        item.score.isNaN() -> "Em avaliação"
+                        !item.isSubmitted -> "Não realizada"
+                        item.score == null -> "Em avaliação"
                         else -> String.format(Locale.getDefault(), "%.1f", item.score)
                     },
                     color = when {
-                        item.score == null -> MaterialTheme.colorScheme.error
-                        item.score.isNaN() -> Attention
+                        !item.isSubmitted -> MaterialTheme.colorScheme.error
+                        item.score == null -> Attention
                         else -> MaterialTheme.colorScheme.primary
                     },
                     style = MaterialTheme.typography.bodySmall,

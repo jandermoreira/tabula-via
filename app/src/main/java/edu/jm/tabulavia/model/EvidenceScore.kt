@@ -32,5 +32,5 @@ import kotlinx.serialization.Serializable
 data class EvidenceScore(
     val evidenceId: String,
     val studentId: String,
-    val score: Double
+    val score: Double?
 )

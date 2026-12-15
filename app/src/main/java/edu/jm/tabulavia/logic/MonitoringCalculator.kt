@@ -1,6 +1,5 @@
 package edu.jm.tabulavia.logic
 
-import android.util.Log
 import edu.jm.tabulavia.model.AttendanceRecord
 import edu.jm.tabulavia.model.AttendanceStatus
 import edu.jm.tabulavia.model.ClassSession
@@ -80,7 +79,8 @@ object MonitoringCalculator {
                 deadline = currentEvidence.deadline,
                 score = scoreLookup[currentEvidence.evidenceId]?.score,
                 type = currentEvidence.type,
-                snapshot = snapshot
+                snapshot = snapshot,
+                isSubmitted = currentEvidence.evidenceId in scoreLookup
             )
         }
     }
@@ -123,13 +123,7 @@ object MonitoringCalculator {
         }
 
         val activeCycleGrades =
-            activeMonitoringEvidences.mapNotNull { 
-                val grade = scoreLookup[it.evidenceId]?.score
-                if (grade != null && grade.isNaN()) {
-                    Log.d("MonitoringCalc", "NaN recognized: Evidence ${it.evidenceId} is submitted but not graded.")
-                }
-                if (grade != null && !grade.isNaN()) grade else null
-            }
+            activeMonitoringEvidences.mapNotNull { scoreLookup[it.evidenceId]?.score }
         val monitoringPerformance =
             if (activeCycleGrades.isNotEmpty()) activeCycleGrades.average() else null
 
@@ -281,8 +275,8 @@ object MonitoringCalculator {
         scoreLookup: Map<String, EvidenceScore>,
         monitoringPerformance: Double?
     ): MonitoringState {
-        val individualGrades =
-            activeMonitoringEvidences.mapNotNull { scoreLookup[it.evidenceId]?.score }
+        val submittedEvidences =
+            activeMonitoringEvidences.mapNotNull { scoreLookup[it.evidenceId] }
 
         // Critical Triggers:
         // - Two or more missing submissions (Regularity Critical)
@@ -290,11 +284,9 @@ object MonitoringCalculator {
         // - Pm < 6.0 in two consecutive Monitoring Evidences (Specific rule)
         // - Attendance risk (Attendance Critical)
         // - Critical discrepancy (Discrepancy Critical)
-        val hasTwoConsecutiveLowGrades = if (individualGrades.size >= 2) {
-            individualGrades.windowed(2).any { window ->
-                window.all { it < MINIMUM_PASSING_GRADE }
-            }
-        } else false
+        val hasTwoConsecutiveLowGrades = submittedEvidences.windowed(2).any { window ->
+            window.all { evidence -> evidence.score?.let { it < MINIMUM_PASSING_GRADE } == true }
+        }
 
         if (regularityState == MonitoringState.CRITICAL ||
             performanceState == MonitoringState.CRITICAL ||

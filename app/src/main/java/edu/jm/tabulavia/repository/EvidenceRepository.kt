@@ -69,12 +69,9 @@ class EvidenceRepository(
                                     type = EvidenceType.valueOf(dto.type)
                                 )
 
-                                // Map scores: null from Firestore means "submitted but not graded" (NaN)
+                                // A null grade in an existing score entry means the evidence was submitted.
                                 val scores = dto.scores.map { (studentId, score) ->
-                                    if (score == null) {
-                                        Log.d("EvidenceSync", "NaN recognized: Student $studentId submitted evidence $docId but no score is available yet.")
-                                    }
-                                    EvidenceScore(docId, studentId, score ?: Double.NaN)
+                                    EvidenceScore(docId, studentId, score?.takeUnless { it.isNaN() })
                                 }
                                 evidenceDao.syncEvidence(evidence, scores)
                             }

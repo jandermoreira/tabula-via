@@ -21,5 +21,6 @@ data class EvidenceHistoryItem(
     val deadline: Long,
     val score: Double?,
     val type: EvidenceType,
-    val snapshot: StudentMonitoringSummary
+    val snapshot: StudentMonitoringSummary,
+    val isSubmitted: Boolean = score != null
 )
